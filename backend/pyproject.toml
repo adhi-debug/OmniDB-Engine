@@ -1,0 +1,77 @@
+# pyproject.toml
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omnidb-engine"
+version = "1.0.0"
+description = "Retro cyberpunk multi-database engine"
+requires-python = ">=3.11"
+
+authors = [
+    { name = "OmniDB Engine Team" }
+]
+
+dependencies = [
+    # FastAPI
+    "fastapi>=0.116.1",
+    "uvicorn[standard]>=0.35.0",
+
+    # Database Drivers
+    "asyncpg>=0.30.0",
+    "motor>=3.7.1",
+    "aiosqlite>=0.21.0",
+
+    # ORM
+    "sqlalchemy>=2.0.43",
+
+    # Validation & Config
+    "pydantic>=2.11.7",
+    "pydantic-settings>=2.10.1",
+
+    # Security
+    "cryptography>=45.0.7",
+
+    # Environment
+    "python-dotenv>=1.1.1",
+
+    # Utilities
+    "orjson>=3.11.3",
+
+    # WebSocket
+    "websockets>=15.0.1",
+
+    # Multipart/Form Support
+    "python-multipart>=0.0.20",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black>=25.1.0",
+    "isort>=6.0.1",
+    "flake8>=7.3.0",
+    "mypy>=1.17.1",
+    "pytest>=8.4.1",
+    "pytest-asyncio>=1.1.0",
+]
+
+[tool.black]
+line-length = 79
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 79
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+
+[tool.setuptools]
+packages = ["app"]

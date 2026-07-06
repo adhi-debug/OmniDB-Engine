@@ -1,0 +1,20 @@
+OMNIDB ENGINE END USER LICENSE AGREEMENT
+Version 1.0.0
+
+Copyright (c) 2026 adhi-debug. All rights reserved.
+
+By installing or using OmniDB Engine, you agree to these terms.
+
+1. The software is provided for database development and administration.
+2. You are responsible for reviewing queries before execution and for maintaining
+   backups of databases and files.
+3. The software is provided "as is", without warranties of any kind, to the
+   maximum extent permitted by applicable law.
+4. adhi-debug is not liable for data loss, database damage, service interruption,
+   or indirect damages resulting from use of the software.
+5. You may install and use this version on computers you own or control.
+6. You may not misrepresent the software's authorship or remove copyright notices.
+7. Database servers, drivers, and third-party components remain subject to their
+   respective licenses and terms.
+
+If you do not agree to these terms, do not install or use OmniDB Engine.

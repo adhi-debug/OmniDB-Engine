@@ -1,0 +1,74 @@
+# Logs and runtime output
+logs/
+backend/logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# JavaScript dependencies and generated frontend builds
+node_modules/
+dist/
+dist-ssr/
+desktop-dist/
+.output/
+.vinxi/
+.tanstack/**
+.nitro/
+*.local
+
+# Desktop packaging and installer output
+release/
+
+# Python environments, bytecode, tests, and PyInstaller output
+backend/venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+backend/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/build/
+backend/dist/
+
+# Local application data and database files
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Environment files and secrets
+.env
+.env.*
+backend/.env
+backend/.env.*
+!.env.example
+!backend/.env.example
+
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
+
+# Local generation metadata
+.lovable/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
