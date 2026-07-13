@@ -547,6 +547,10 @@ function NewConnectionForm({
     lastUsed: connection?.lastUsed ?? "just now",
     status: connection?.status ?? "offline",
   };
+  
+  if (mode === "edit" && !form.password) {
+    delete draft.password;
+  }
 
   async function save(connect: boolean) {
     setSaving(true);

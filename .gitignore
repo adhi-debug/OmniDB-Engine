@@ -21,6 +21,9 @@ desktop-dist/
 
 # Desktop packaging and installer output
 release/
+installer/*.exe
+installer/*.zip
+installer/*.msi
 
 # Python environments, bytecode, tests, and PyInstaller output
 backend/venv/

@@ -44,6 +44,7 @@ export function ERDiagram() {
   }
 
   function onPointerDown(e: React.PointerEvent, t: ERTable) {
+    e.preventDefault();
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     setDrag({

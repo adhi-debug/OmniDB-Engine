@@ -207,6 +207,8 @@ export interface UIState {
 
   accent: "amber" | "cyan" | "emerald" | "violet";
   setAccent: (a: UIState["accent"]) => void;
+  editorFontSize: number;
+  setEditorFontSize: (s: number) => void;
 
   selectedText: string;
   setSelectedText: (t: string) => void;
@@ -1044,7 +1046,47 @@ export const useStore = create<UIState>((set, get) => ({
   dismiss: (id) => set((s) => ({ notifications: s.notifications.filter((x) => x.id !== id) })),
 
   history: [],
-  snippets: [],
+  snippets: [
+    {
+      id: "s1",
+      name: "Find large tables",
+      tag: "postgres",
+      query: `SELECT relname AS table_name,
+       pg_size_pretty(pg_total_relation_size(relid)) AS total_size,
+       pg_total_relation_size(relid) AS size_bytes
+FROM pg_catalog.pg_statio_user_tables
+ORDER BY pg_total_relation_size(relid) DESC
+LIMIT 10;`,
+    },
+    {
+      id: "s2",
+      name: "Active connections",
+      tag: "postgres",
+      query: `SELECT pid, usename, application_name, state, query_start, query
+FROM pg_stat_activity
+WHERE state != 'idle'
+ORDER BY query_start ASC;`,
+    },
+    {
+      id: "s3",
+      name: "List all indexes",
+      tag: "postgres",
+      query: `SELECT tablename, indexname, indexdef
+FROM pg_indexes
+WHERE schemaname = 'public'
+ORDER BY tablename, indexname;`,
+    },
+    {
+      id: "s4",
+      name: "Basic aggregation",
+      tag: "mongo",
+      query: `db.collection.aggregate([
+  { $match: { status: "active" } },
+  { $group: { _id: "$category", count: { $sum: 1 } } },
+  { $sort: { count: -1 } }
+]);`,
+    },
+  ],
 
   erTables: seedERTables,
   erEdges: seedEdges,
@@ -1253,4 +1295,6 @@ export const useStore = create<UIState>((set, get) => ({
 
   accent: "amber",
   setAccent: (a) => set({ accent: a }),
+  editorFontSize: 13,
+  setEditorFontSize: (s) => set({ editorFontSize: s }),
 }));

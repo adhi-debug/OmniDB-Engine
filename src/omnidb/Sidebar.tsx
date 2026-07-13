@@ -260,7 +260,7 @@ function ExplorerPanel() {
   } = useStore();
   const conn = connections.find((c) => c.id === activeConnectionId);
   const [open, setOpen] = useState<Record<string, boolean>>({ public: true, billing: true });
-  const [ctx, setCtx] = useState<{ x: number; y: number; name: string } | null>(null);
+  const [ctx, setCtx] = useState<{ x: number; y: number; name: string; schema?: string } | null>(null);
 
   const displayTree = useMemo(() => {
     if (schemaTree && schemaTree.length > 0) {
@@ -425,7 +425,7 @@ function ExplorerPanel() {
                             }}
                             onContextMenu={(e) => {
                               e.preventDefault();
-                              setCtx({ x: e.clientX, y: e.clientY, name: c.name });
+                              setCtx({ x: e.clientX, y: e.clientY, name: c.name, schema: s.name });
                             }}
                             className="group pl-7 pr-3 py-0.5 flex items-center gap-2 hover:bg-secondary/60 cursor-pointer"
                           >
@@ -485,18 +485,34 @@ function ExplorerPanel() {
                   <button
                     key={m.l}
                     onClick={() => {
+                      const schemaPrefix = ctx.schema && ctx.schema !== "public" ? `"${ctx.schema}".` : "";
+                      const fullTableName = `${schemaPrefix}"${ctx.name}"`;
+                      const isMongo = conn?.engine === "mongodb";
+
                       if (m.l === "Open table data" || m.l === "Generate SELECT") {
-                        newTab("sql", `SELECT * FROM ${ctx.name} LIMIT 100;\n`, `${ctx.name}.sql`);
+                        const q = isMongo 
+                          ? `db.${ctx.name}.find().limit(100);\n` 
+                          : `SELECT * FROM ${fullTableName} LIMIT 100;\n`;
+                        newTab("sql", q, `${ctx.name}.sql`);
                       } else if (m.l === "Show schema") {
-                        newTab(
-                          "sql",
-                          `PRAGMA table_info(${ctx.name});\n`,
-                          `${ctx.name}-schema.sql`,
-                        );
+                        const q = isMongo
+                          ? `// Schema not strictly defined in MongoDB.\n// You can inspect a document:\ndb.${ctx.name}.findOne();\n`
+                          : `SELECT column_name, data_type, is_nullable, column_default\nFROM information_schema.columns\nWHERE table_schema = '${ctx.schema || "public"}' AND table_name = '${ctx.name}';\n`;
+                        newTab("sql", q, `${ctx.name}-schema.sql`);
                       } else if (m.l === "Copy name") {
                         void navigator.clipboard?.writeText(ctx.name);
                       } else if (m.l === "Refresh") {
                         void useStore.getState().loadSchema();
+                      } else if (m.l === "Drop") {
+                        const q = isMongo
+                          ? `db.${ctx.name}.drop();\n`
+                          : `DROP TABLE IF EXISTS ${fullTableName} CASCADE;\n`;
+                        newTab("sql", q, `drop-${ctx.name}.sql`);
+                        notify({
+                          kind: "info",
+                          title: "Drop query generated",
+                          detail: "Please review and run the query manually.",
+                        });
                       } else {
                         notify({
                           kind: "warn",
@@ -526,25 +542,41 @@ function ExplorerPanel() {
 
 function SearchPanel() {
   const newTab = useStore((s) => s.newTab);
+  const schemaTree = useStore((s) => s.schemaTree);
+  const [q, setQ] = useState("");
+
+  const tables = useMemo(() => {
+    if (!schemaTree) return [];
+    return schemaTree
+      .filter((t: SchemaTable) => t.table.toLowerCase().includes(q.toLowerCase()))
+      .slice(0, 20);
+  }, [schemaTree, q]);
+
   return (
     <div className="p-3 space-y-3 font-mono text-[12px]">
       <div className="border border-border bg-background flex items-center gap-2 px-2 py-1.5">
         <Search className="size-3.5 text-muted-foreground" />
-        <input className="bg-transparent outline-none flex-1" placeholder="search workspace…" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="bg-transparent outline-none flex-1"
+          placeholder="search workspace…"
+        />
         <span className="text-[10px] text-muted-foreground">⌘P</span>
       </div>
       <div>
         <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
           tables
         </div>
-        {["users", "organizations", "projects", "sessions", "invoices", "events"].map((n) => (
+        {tables.length === 0 && <div className="text-[10px] text-muted-foreground px-2">No tables found.</div>}
+        {tables.map((t: SchemaTable) => (
           <button
-            key={n}
-            onClick={() => newTab("sql", `SELECT * FROM ${n} LIMIT 100;\n`, `${n}.sql`)}
+            key={`${t.schema}.${t.table}`}
+            onClick={() => newTab("sql", `SELECT * FROM ${t.table} LIMIT 100;\n`, `${t.table}.sql`)}
             className="w-full text-left px-2 py-1 hover:bg-secondary flex items-center gap-2"
           >
-            <Table2 className="size-3.5 text-amber" /> {n}
-            <span className="ml-auto text-[10px] text-muted-foreground">core-prod</span>
+            <Table2 className="size-3.5 text-amber" /> {t.table}
+            <span className="ml-auto text-[10px] text-muted-foreground">{t.schema || "public"}</span>
           </button>
         ))}
       </div>
@@ -618,13 +650,22 @@ function SnippetsPanel() {
 function ERDListPanel() {
   const toggleERD = useStore((s) => s.toggleERD);
   const notify = useStore((s) => s.notify);
+  const schemaTree = useStore((s) => s.schemaTree);
+  
+  const schemas = useMemo(() => {
+    if (!schemaTree) return [];
+    const counts: Record<string, number> = {};
+    schemaTree.forEach((t: SchemaTable) => {
+      const s = t.schema || "public";
+      counts[s] = (counts[s] || 0) + 1;
+    });
+    return Object.entries(counts).map(([name, count]) => ({ n: name, t: count }));
+  }, [schemaTree]);
+
   return (
     <div className="font-mono text-[12px]">
-      {[
-        { n: "core-prod · public", t: 12, e: 18 },
-        { n: "core-prod · billing", t: 4, e: 7 },
-        { n: "telemetry-mongo", t: 6, e: 4 },
-      ].map((d) => (
+      {schemas.length === 0 && <div className="text-[10px] text-muted-foreground px-3 py-2">No schemas loaded.</div>}
+      {schemas.map((d) => (
         <div
           key={d.n}
           onClick={() => {
@@ -636,7 +677,7 @@ function ERDListPanel() {
           <Network className="size-3.5 text-cyan" />
           <span>{d.n}</span>
           <span className="ml-auto text-[10px] text-muted-foreground">
-            {d.t}t · {d.e}fk
+            {d.t} tables
           </span>
         </div>
       ))}

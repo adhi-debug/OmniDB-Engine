@@ -49,6 +49,24 @@ export function Workspace() {
     return () => media.removeEventListener("change", sync);
   }, []);
 
+  const { accent } = useStore();
+
+  useEffect(() => {
+    const accents = {
+      amber: { color: "oklch(0.78 0.17 70)", glow: "oklch(0.78 0.17 70 / 0.35)" },
+      cyan: { color: "oklch(0.83 0.13 215)", glow: "oklch(0.83 0.13 215 / 0.35)" },
+      emerald: { color: "oklch(0.72 0.17 145)", glow: "oklch(0.72 0.17 145 / 0.35)" },
+      violet: { color: "oklch(0.7 0.2 320)", glow: "oklch(0.7 0.2 320 / 0.35)" },
+    };
+    
+    const root = document.documentElement;
+    const current = accents[accent] || accents.amber;
+    
+    root.style.setProperty("--amber", current.color);
+    root.style.setProperty("--amber-glow", current.glow);
+    root.style.setProperty("--primary", current.color);
+  }, [accent]);
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const mod = e.metaKey || e.ctrlKey;

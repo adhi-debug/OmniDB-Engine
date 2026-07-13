@@ -28,7 +28,7 @@ const SECTIONS = [
 ] as const;
 
 export function SettingsDrawer() {
-  const { settingsOpen, setSettingsOpen, accent, setAccent } = useStore();
+  const { settingsOpen, setSettingsOpen, accent, setAccent, editorFontSize, setEditorFontSize } = useStore();
   const [section, setSection] = useState<(typeof SECTIONS)[number]["id"]>("appearance");
 
   return (
@@ -145,9 +145,11 @@ export function SettingsDrawer() {
                         type="range"
                         min="11"
                         max="18"
-                        defaultValue="13"
+                        value={editorFontSize}
+                        onChange={(e) => setEditorFontSize(Number(e.target.value))}
                         className="w-48 accent-amber"
                       />
+                      <span className="ml-2 font-mono text-[11px]">{editorFontSize}px</span>
                     </Row>
                     <Row label="Line height">
                       <Pills items={["1.4", "1.5", "1.6", "1.8"]} active="1.5" />

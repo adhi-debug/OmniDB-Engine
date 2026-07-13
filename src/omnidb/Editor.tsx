@@ -613,6 +613,7 @@ function EditorBody({ tab, isSecondary = false }: { tab: QueryTab; isSecondary?:
   const updateTabContent = useStore((s) => s.updateTabContent);
   const setSelectedText = useStore((s) => s.setSelectedText);
   const setActiveStatementText = useStore((s) => s.setActiveStatementText);
+  const editorFontSize = useStore((s) => s.editorFontSize);
   const activeConnection = useStore((s) =>
     s.connections.find((c) => c.id === s.activeConnectionId),
   );
@@ -697,7 +698,7 @@ function EditorBody({ tab, isSecondary = false }: { tab: QueryTab; isSecondary?:
           onMount={handleEditorDidMount}
           options={{
             minimap: { enabled: false },
-            fontSize: 13,
+            fontSize: editorFontSize,
             lineHeight: 22,
             fontFamily: "var(--font-mono)",
             automaticLayout: true,
