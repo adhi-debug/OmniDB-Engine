@@ -260,7 +260,9 @@ function ExplorerPanel() {
   } = useStore();
   const conn = connections.find((c) => c.id === activeConnectionId);
   const [open, setOpen] = useState<Record<string, boolean>>({ public: true, billing: true });
-  const [ctx, setCtx] = useState<{ x: number; y: number; name: string; schema?: string } | null>(null);
+  const [ctx, setCtx] = useState<{ x: number; y: number; name: string; schema?: string } | null>(
+    null,
+  );
 
   const displayTree = useMemo(() => {
     if (schemaTree && schemaTree.length > 0) {
@@ -485,13 +487,14 @@ function ExplorerPanel() {
                   <button
                     key={m.l}
                     onClick={() => {
-                      const schemaPrefix = ctx.schema && ctx.schema !== "public" ? `"${ctx.schema}".` : "";
+                      const schemaPrefix =
+                        ctx.schema && ctx.schema !== "public" ? `"${ctx.schema}".` : "";
                       const fullTableName = `${schemaPrefix}"${ctx.name}"`;
                       const isMongo = conn?.engine === "mongodb";
 
                       if (m.l === "Open table data" || m.l === "Generate SELECT") {
-                        const q = isMongo 
-                          ? `db.${ctx.name}.find().limit(100);\n` 
+                        const q = isMongo
+                          ? `db.${ctx.name}.find().limit(100);\n`
                           : `SELECT * FROM ${fullTableName} LIMIT 100;\n`;
                         newTab("sql", q, `${ctx.name}.sql`);
                       } else if (m.l === "Show schema") {
@@ -568,7 +571,9 @@ function SearchPanel() {
         <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
           tables
         </div>
-        {tables.length === 0 && <div className="text-[10px] text-muted-foreground px-2">No tables found.</div>}
+        {tables.length === 0 && (
+          <div className="text-[10px] text-muted-foreground px-2">No tables found.</div>
+        )}
         {tables.map((t: SchemaTable) => (
           <button
             key={`${t.schema}.${t.table}`}
@@ -576,7 +581,9 @@ function SearchPanel() {
             className="w-full text-left px-2 py-1 hover:bg-secondary flex items-center gap-2"
           >
             <Table2 className="size-3.5 text-amber" /> {t.table}
-            <span className="ml-auto text-[10px] text-muted-foreground">{t.schema || "public"}</span>
+            <span className="ml-auto text-[10px] text-muted-foreground">
+              {t.schema || "public"}
+            </span>
           </button>
         ))}
       </div>
@@ -651,7 +658,7 @@ function ERDListPanel() {
   const toggleERD = useStore((s) => s.toggleERD);
   const notify = useStore((s) => s.notify);
   const schemaTree = useStore((s) => s.schemaTree);
-  
+
   const schemas = useMemo(() => {
     if (!schemaTree) return [];
     const counts: Record<string, number> = {};
@@ -664,7 +671,9 @@ function ERDListPanel() {
 
   return (
     <div className="font-mono text-[12px]">
-      {schemas.length === 0 && <div className="text-[10px] text-muted-foreground px-3 py-2">No schemas loaded.</div>}
+      {schemas.length === 0 && (
+        <div className="text-[10px] text-muted-foreground px-3 py-2">No schemas loaded.</div>
+      )}
       {schemas.map((d) => (
         <div
           key={d.n}
@@ -676,9 +685,7 @@ function ERDListPanel() {
         >
           <Network className="size-3.5 text-cyan" />
           <span>{d.n}</span>
-          <span className="ml-auto text-[10px] text-muted-foreground">
-            {d.t} tables
-          </span>
+          <span className="ml-auto text-[10px] text-muted-foreground">{d.t} tables</span>
         </div>
       ))}
     </div>
